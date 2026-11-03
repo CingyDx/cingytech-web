@@ -19,10 +19,10 @@ function element() {
   };
 }
 
-function loadConsent(savedChoice = null) {
+function loadConsent(savedChoice = null, savedTime = Date.now()) {
   const handlers = {};
   const storage = new Map();
-  if (savedChoice) storage.set('cingy-ads-consent-v1', JSON.stringify({ choice: savedChoice, time: Date.now() }));
+  if (savedChoice) storage.set('cingy-ads-consent-v1', JSON.stringify({ choice: savedChoice, time: savedTime }));
   const document = {
     head: element(),
     body: element(),
@@ -93,7 +93,7 @@ test('all pages using the shared script load consent before form handling', () =
   for (const file of walk(publicRoot).filter((name) => name.endsWith('.html'))) {
     const html = fs.readFileSync(file, 'utf8');
     if (!html.includes('script.js" defer')) continue;
-    assert.match(html, /ads-tracking\.js" defer><\/script>[\s\S]*script\.js" defer><\/script>/,
+    assert.match(html, /ads-tracking\.js(?:\?v=[\w-]+)?" defer><\/script>[\s\S]*script\.js" defer><\/script>/,
       `${path.relative(publicRoot, file)} must load consent first`);
   }
 });
@@ -188,4 +188,12 @@ test('contact form counts a lead only after Netlify confirms a successful respon
   await trackingFailure.submit({ preventDefault() {} });
   assert.equal(trackingFailure.conversions(), 0);
   assert.match(trackingFailure.status.textContent, /Zpráva byla odeslána/);
+});
+
+test('future or expired saved consent cannot enable advertising', () => {
+  for (const timestamp of [Date.now()+86400000,Date.now()-181*86400000]) {
+    const {document,banner}=loadConsent('granted',timestamp);
+    assert.equal(document.head.children.length,0);
+    assert.equal(banner.hidden,false);
+  }
 });

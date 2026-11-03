@@ -123,3 +123,24 @@ html.motion-disabled .portfolio-window.depth-managed:hover:not(:focus-visible){z
 html.motion-disabled .depth-droplets{transition:none}
 @media(prefers-reduced-motion:reduce){html:not(.motion-enabled) .depth-droplets{transition:none}}
 .hero-art[data-video-state="adapting"] .hero-art-poster{transition:none}
+
+/* Small alignment corrections; keep the raised middle service and glass material. */
+.signal:nth-of-type(3){--rest-y:0px}
+.signal>span:nth-child(2){min-width:0}
+.signal small{min-height:3.1em}
+.signal-icon,.signal-arrow{align-self:center}
+@media(min-width:761px){.site-header .header-inner{gap:30px}.site-header .header-cta{margin-left:0;gap:18px}.site-header .site-nav{gap:30px}}
+/* Fade the material plate at its edges into one continuous ambient plane. */
+.optical-pane{mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.optical-scene::after{background:radial-gradient(ellipse at 94% 66%,rgba(57,27,94,.15),transparent 66%),radial-gradient(ellipse at 0 8%,rgba(66,48,87,.12),transparent 60%)}
+.footer-social{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:25px;font-size:13px;color:#c5c2d0}
+.footer-social a{max-width:100%;overflow-wrap:anywhere}
+.footer-social a:hover{color:#fff}
+.footer-social a:focus-visible{outline:2px solid #c5a5ff;outline-offset:5px}
+.ads-consent-actions>button{flex:1;min-height:44px;white-space:normal}
+.ads-consent-title{display:block;font-size:16px;line-height:1.4;margin-bottom:8px;color:#f4f3f8}
+.site-footer .footer-layout{flex-wrap:wrap}
+.site-footer .ads-consent-settings{align-self:flex-start;margin-top:0;min-height:44px}
+@media(max-width:760px){.signal small{min-height:0}.site-footer .ads-consent-settings{align-self:flex-start}.footer-social{gap:14px}}
+@media(min-width:761px) and (max-width:900px){.signal>span:nth-child(2){align-self:stretch}.signal strong{min-height:2.6em}.signal small{min-height:4.65em}}
+@media(max-width:760px){.signal:nth-of-type(2),.signal:nth-of-type(3){--rest-y:0px}}

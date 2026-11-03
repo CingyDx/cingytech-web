@@ -46,13 +46,14 @@ test("content security policy is scoped to the static work site", () => {
   assert.match(headers, /object-src 'none'/);
 });
 
-test("contact form uses a honeypot without a blocking CAPTCHA and limits input size", () => {
+test("contact form declares provider CAPTCHA plus honeypot and limits input size", () => {
   const kontakt = read("public/pages/kontakt.html");
   const script = read("public/script.js");
   assert.match(kontakt, /data-netlify="true"/);
   assert.match(kontakt, /netlify-honeypot="bot-field"/);
   assert.match(kontakt, /name="bot-field"/);
-  assert.doesNotMatch(kontakt, /data-netlify-recaptcha="true"/);
+  assert.match(kontakt, /<form[^>]*data-netlify-recaptcha="true"/);
+  assert.match(kontakt, /<div[^>]*data-netlify-recaptcha="true"/);
   assert.match(kontakt, /maxlength="120"/);
   assert.match(kontakt, /maxlength="160"/);
   assert.match(kontakt, /maxlength="4000"/);
@@ -64,7 +65,7 @@ test("homepage lead form is Netlify-ready and retains consent-based conversion t
   const homeScript = read("public/home.js");
   assert.match(index, /name="poptavka"[^>]*data-netlify="true"[^>]*netlify-honeypot="bot-field"/);
   assert.match(index, /name="phone"[^>]*type="tel"|type="tel"[^>]*name="phone"/);
-  assert.match(index, /src="\.?\/ads-tracking\.js"/);
+  assert.match(index, /src="\.?\/ads-tracking\.js(?:\?v=[\w-]+)?"/);
   assert.match(homeScript, /response\.ok/);
   assert.match(homeScript, /CingyAds\?\.trackLead\(\)/);
 });
@@ -89,4 +90,15 @@ test("work-site proof is visible and game dependencies are not required", () => 
   for (const version of Object.values({ ...pkg.dependencies, ...pkg.devDependencies })) {
     assert.doesNotMatch(version, /latest|\^|~/);
   }
+});
+
+test('every public form declares both server CAPTCHA hooks without enabling inline scripts', () => {
+  for (const file of ['public/index.html','public/pages/kontakt.html','public/pages/weby-aplikace.html']) {
+    const html=read(file);
+    assert.match(html,/<form[^>]*data-netlify-recaptcha="true"/);
+    assert.match(html,/<div[^>]*data-netlify-recaptcha="true"/);
+  }
+  const scriptPolicy=read('public/_headers').match(/script-src([^;]+)/)[1];
+  assert.doesNotMatch(scriptPolicy,/unsafe-inline|unsafe-eval/);
+  assert.match(scriptPolicy,/www\.gstatic\.com\/recaptcha\//);
 });

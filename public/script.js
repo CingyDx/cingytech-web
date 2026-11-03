@@ -357,6 +357,10 @@
       }
 
       event.preventDefault();
+      if (form.hasAttribute?.('data-netlify-recaptcha') && !form.querySelector('[name="g-recaptcha-response"]')?.value) {
+        setStatus('Potvrďte prosím ochranu proti spamu. Pokud se nenačetla, napište na contact.cingytech@pm.me.', 'error');
+        return;
+      }
       setSubmitting(true);
       setStatus('Odesílám zprávu...', 'success');
 
@@ -380,6 +384,7 @@
         }
 
         form.reset();
+        try { window.grecaptcha?.reset(); } catch (_) {}
         setStatus('Zpráva byla odeslána. Ozvu se co nejdříve.', 'success');
         try {
           window.CingyAds?.trackLead();

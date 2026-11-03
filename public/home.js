@@ -73,6 +73,10 @@
       setStatus('Zpráva je příliš dlouhá. Zkraťte ji prosím na 4000 znaků.', 'error');
       return;
     }
+    if (form.hasAttribute?.('data-netlify-recaptcha') && !form.querySelector('[name="g-recaptcha-response"]')?.value) {
+      setStatus('Potvrďte prosím ochranu proti spamu. Pokud se nenačetla, napište na contact.cingytech@pm.me.', 'error');
+      return;
+    }
     submit.disabled = true;
     submit.textContent = 'Odesílám…';
     setStatus('Odesílám poptávku…');
@@ -89,6 +93,7 @@
       });
       if (!response.ok) throw new Error('Form submit failed');
       form.reset();
+      try { window.grecaptcha?.reset(); } catch (_) {}
       setStatus('Poptávka byla odeslána. Ozveme se vám co nejdříve.', 'success');
       try { window.CingyAds?.trackLead(); } catch (_) { /* tracking must not affect delivery */ }
     } catch (_) {

@@ -1,0 +1,4 @@
+Contact: mailto:contact.cingytech@pm.me
+Expires: 2027-05-01T00:00:00Z
+Preferred-Languages: cs, en
+Canonical: https://cingy.tech/.well-known/security.txt
