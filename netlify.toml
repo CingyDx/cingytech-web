@@ -2,10 +2,10 @@
   publish = "public"
 
 
-# Counts all requests to /, including public form POSTs. Provider-side rule;
+# Limit only the dedicated form submission route; never rate-limit page browsing.
 # verify acceptance in deploy post-processing logs (not an instant/global flood guarantee).
 [[redirects]]
-  from = "/"
+  from = "/form-submit"
   to = "/index.html"
   status = 200
   force = true
