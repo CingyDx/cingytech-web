@@ -62,7 +62,17 @@ test('explicit animated preview overrides saved pause without requiring storage'
 function existingTarget(page, rawTarget) {
   const cleanTarget = rawTarget.split("#")[0].split("?")[0];
   if (!cleanTarget || cleanTarget === "/") return publicRoot;
-  const decoded = decodeURIComponent(cleanTarget);
+  let decoded = decodeURIComponent(cleanTarget);
+  // Exact Netlify rewrites are real routes even without a same-named file.
+  const config = fs.readFileSync(path.join(root, "netlify.toml"), "utf8");
+  for (const block of config.split("[[redirects]]").slice(1)) {
+    const from = block.match(/from\s*=\s*"([^"]+)"/)?.[1];
+    const to = block.match(/to\s*=\s*"([^"]+)"/)?.[1];
+    if (decoded === from && to?.startsWith("/") && !to.includes(":")) {
+      decoded = to;
+      break;
+    }
+  }
   return decoded.startsWith("/")
     ? path.join(publicRoot, decoded)
     : path.resolve(path.dirname(page), decoded);
