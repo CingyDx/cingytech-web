@@ -1,24 +1,62 @@
 <!doctype html>
-<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"><title>Kontrola cen před importem | Cingy.Tech</title><meta name="description" content="Ukázka kontroly cen a slev pro e-shopy. Zjistěte, které položky v ceníku dávají smysl a které zkontrolovat ručně.">
-<link rel="stylesheet" href="../price-check.css">
-<script type="module" src="../price-check.js"></script></head><body>
-<main><a href="../index.html">← Cingy.Tech</a>
-<p class="tag">Předběžná verze pro e-shopy</p>
-<h1>Zkontrolujte ceny dřív, než je nahrajete do e-shopu.</h1>
-<p class="intro">Když přijde nový ceník od dodavatele, porovnejte běžné a akční ceny bez přepisování v tabulce. Uvidíte, která sleva ještě platí, kde se má vrátit běžná cena a které položky radši ověřit ručně.</p>
-<div class="panel"><h2>Vyzkoušejte ukázku</h2>
-<p>Zkušební verze umí pouze níže popsaný formát dvou XML souborů. Vaše soubory zůstávají v prohlížeči. Nástroj se do e-shopu nepřihlašuje, nepozná jeho aktuální ceny a nic v něm nemění.</p>
-<button type="button" id="show-demo" disabled>Vyzkoušet na příkladu</button>
-<form id="price-form"><h3>Vyzkoušet vlastní soubory</h3>
-<div class="files"><label>Běžné ceny <input type="file" id="base" accept=".xml,text/xml,application/xml" required></label>
-<label>Akční ceny <input type="file" id="promo" accept=".xml,text/xml,application/xml" required></label>
-<label>Datum kontroly <input type="date" id="as-of" required></label></div>
-<button type="submit" id="check-prices" disabled>Zkontrolovat ceny</button>
-<p id="price-error" role="alert"></p></form>
-<details><summary>Jaký formát funguje?</summary>
-<p>Oba soubory: UTF-8, max. 512 kB, kořen <code>&lt;prices&gt;</code>. Každý produkt je <code>&lt;item /&gt;</code> s atributy <code>sku</code>, <code>unit</code> (ea, pack, kg), <code>tax</code> (gross, net), <code>currency</code> (CZK, EUR, PLN) a <code>price</code> s desetinnou tečkou. Akční ceny navíc potřebují <code>starts</code> a <code>ends</code> ve formátu RRRR-MM-DD.</p></details>
-<p id="summary" role="status"></p><div id="results" class="table-wrap" hidden tabindex="0" aria-label="Výsledky kontroly"><table><thead><tr><th scope="col">Kód</th><th scope="col">Běžná</th><th scope="col">Akční</th><th scope="col">Doporučená</th><th scope="col">Měna</th><th scope="col">Výsledek</th><th scope="col">Důvod</th></tr></thead><tbody id="price-rows"></tbody></table></div>
-<noscript><p>Pro místní zpracování souborů zapněte JavaScript.</p></noscript></div>
-<section><h2>Chcete nástroj používat pro své ceníky?</h2><p>Napište nám, jak dnes ceny aktualizujete. S anonymizovanou ukázkou od jednoho dodavatele můžeme ověřit formát a domluvit, jestli má smysl předběžnou verzi přizpůsobit. Přihlašovací údaje ani data zákazníků neposílejte.</p><a class="cta" href="mailto:contact.cingytech@pm.me?subject=Kontrola%20cen%20pro%20e-shop">Chci probrat svůj ceník</a> <a class="market-link" href="https://webtrh.cz/nabidka/kontrola-cen-a-slev-pred-importem-do-e-shopu/">Nabídka na Webtrhu</a></section>
-</main></body></html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Kontrola cen před importem | Cingy.Tech</title>
+  <meta name="description" content="Zkontrolujte ceny a slevy od dodavatele a stáhněte si přehled před importem do e-shopu.">
+  <link rel="stylesheet" href="../price-check.css">
+  <script type="module" src="../price-check.js"></script>
+</head>
+<body>
+<main>
+  <a href="../index.html">← Cingy.Tech</a>
+  <p class="tag">Nástroj pro e-shopy · Předběžná verze</p>
+  <h1>Zkontrolujte ceny dřív, než je nahrajete do e-shopu.</h1>
+  <p class="intro">Když přijde nový ceník od dodavatele, nemusíte ceny porovnávat ručně. Zjistíte, která sleva ještě platí, kde se má vrátit běžná cena a které položky radši ověřit.</p>
+  <section class="panel demo" aria-labelledby="demo-heading">
+    <div><h2 id="demo-heading">Zkuste si to bez vlastních souborů</h2><p>Ukážeme vám tři smyšlené položky: platnou slevu, skončenou akci a nesrovnalost.</p></div>
+    <button class="button-secondary" type="button" id="show-demo" disabled>Vyzkoušet na příkladu</button>
+  </section>
+  <section class="panel" aria-labelledby="check-heading">
+    <h2 id="check-heading">Zkontrolujte vlastní ceník</h2>
+    <p class="privacy">Soubory zůstávají v prohlížeči. Nástroj do obchodu nevstupuje, nevidí jeho aktuální ceny a nic v něm nemění.</p>
+    <form id="price-form" novalidate>
+      <h3><span class="step" aria-hidden="true">1</span> Vyberte běžný ceník a soubor s akcemi</h3>
+      <p class="hint" id="xml-hint">Zatím podporujeme dva XML soubory od jednoho dodavatele, oba ve formátu popsaném níže. Každý může mít nejvýš 512 KiB.</p>
+      <div class="files">
+        <label>Běžné ceny <input type="file" id="base" accept=".xml,text/xml,application/xml" required aria-describedby="xml-hint"></label>
+        <label>Akční ceny <input type="file" id="promo" accept=".xml,text/xml,application/xml" required aria-describedby="xml-hint"></label>
+      </div>
+      <h3><span class="step" aria-hidden="true">2</span> Zkontrolujte ceny</h3>
+      <div class="check-line"><label>Datum kontroly <input type="date" id="as-of" required aria-describedby="date-hint"></label>
+      <button type="submit" id="check-prices" disabled>Zkontrolovat ceny</button></div>
+      <p class="hint" id="date-hint">Použijeme dnešní datum, pokud si nevyberete jiné.</p>
+      <p id="price-error" role="alert"></p>
+    </form>
+    <details><summary>Jaký formát funguje?</summary>
+      <p>Oba soubory: UTF-8, max. 512 KiB, kořen <code>&lt;prices&gt;</code>. Každý produkt je <code>&lt;item /&gt;</code> s atributy <code>sku</code>, <code>unit</code> (ea, pack, kg), <code>tax</code> (gross, net), <code>currency</code> (CZK, EUR, PLN) a <code>price</code> s desetinnou tečkou. Akční ceny navíc potřebují <code>starts</code> a <code>ends</code> ve formátu RRRR-MM-DD.</p>
+      <p><a href="#pomoc-s-cenikem">Potřebujete pomoct s jiným formátem?</a></p>
+    </details>
+    <div id="report" hidden>
+      <h3 id="results-heading" tabindex="-1"><span class="step" aria-hidden="true">3</span> Stáhněte přehled pro Excel</h3>
+      <p id="summary" role="status"></p>
+      <p class="hint" id="report-hint">Přehled CSV otevřete v tabulkovém programu. Je určený ke kontrole, ne k importu do e-shopu. Položky označené „Ručně ověřit“ nemají doporučenou cenu.</p>
+      <button type="button" id="download-report" aria-describedby="report-hint" disabled>Stáhnout přehled pro Excel (CSV)</button>
+      <div id="results" class="table-wrap" tabindex="0" role="region" aria-label="Tabulka výsledků, na úzkém displeji posuvná">
+        <table><thead><tr><th scope="col">Kód</th><th scope="col">Běžná</th><th scope="col">Akční</th><th scope="col">Doporučená</th><th scope="col">Měna</th><th scope="col">Výsledek</th><th scope="col">Důvod</th></tr></thead><tbody id="price-rows"></tbody></table>
+      </div>
+    </div>
+    <noscript><p>Pro místní zpracování souborů zapněte JavaScript.</p></noscript>
+  </section>
+  <section class="panel" id="pomoc-s-cenikem">
+    <h2>Nemusíte to nastavovat sami</h2>
+    <p>Máte ceník v jiném formátu? Pomůžeme vám kontrolu přizpůsobit a první kontrolu projdeme spolu. Jako váš IT partner pak ukážeme vám i kolegům, jak ji příště spustit samostatně. Na rozsahu podpory se domluvíme předem.</p>
+    <p>Napište nám, jak dnes ceny aktualizujete. Pro první posouzení stačí anonymizovaná ukázka od jednoho dodavatele, bez přihlašovacích údajů a dat zákazníků.</p>
+    <div class="links"><a class="cta" href="mailto:contact.cingytech@pm.me?subject=Kontrola%20cen%20pro%20e-shop">Chci pomoct s ceníkem</a>
+    <a class="market-link" href="https://webtrh.cz/nabidka/kontrola-cen-a-slev-pred-importem-do-e-shopu/">Nabídka na Webtrhu</a></div>
+  </section>
+</main>
+</body>
+</html>
