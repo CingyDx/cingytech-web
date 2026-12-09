@@ -43,20 +43,3 @@ export function compare(base, promo, date) {
     return out('Akční cena','Akce platí ke zvolenému dni',row.promo);
   });
 }
-
-const csvHeaders=['Kód produktu','Běžná cena','Akční cena','Doporučená cena','Měna','Výsledek','Důvod','Datum kontroly','Zdroj přehledu'];
-const csvKeys=['sku','base','promo','price','currency','state','reason'];
-export function csvCell(value) {
-  let s=String(value??'');
-  // Treat every field as potentially untrusted, even if current XML validation limits its values.
-  const formula=/^[\s\p{Cf}\p{Cc}]*[=+\-@＝＋－＠]/u.test(s) || /^[\t\r\n]/.test(s);
-  s=s.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g,' ');
-  if(formula) s="'"+s;
-  return '"'+s.replaceAll('"','""')+'"';
-}
-export function reportCsv(rows,date,isDemo=false) {
-  if(!validDate(date)) throw Error('Zadejte platné datum kontroly.');
-  const source=isDemo?'Smyšlený příklad':'Vlastní soubory';
-  const lines=[csvHeaders,...rows.map(row=>[...csvKeys.map(k=>row[k]),date,source])];
-  return '\uFEFF'+lines.map(line=>line.map(csvCell).join(';')).join('\r\n')+'\r\n';
-}

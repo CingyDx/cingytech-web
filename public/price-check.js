@@ -1,4 +1,5 @@
-import {LIMIT,readXml,compare,validDate,reportCsv} from './price-check-model.js';
+import {LIMIT,readXml,compare,validDate} from './price-check-model.js';
+import {reportXlsx} from './price-check-xlsx.js';
 
 const $=id=>document.getElementById(id);
 const form=$('price-form'), result=$('report'), body=$('price-rows'), reportButton=$('download-report'), demoButton=$('show-demo');
@@ -77,10 +78,10 @@ form.addEventListener('submit',async e=>{
 reportButton.addEventListener('click',()=>{
   if(!displayed?.rows.length) return;
   const {rows,date,isDemo}=displayed;
-  const url=URL.createObjectURL(new Blob([reportCsv(rows,date,isDemo)],{type:'text/csv;charset=utf-8'}));
+  const url=URL.createObjectURL(new Blob([reportXlsx(rows,date,isDemo)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
   const link=document.createElement('a');
   link.href=url;
-  link.download=(isDemo?'ukazka-cen-':'prehled-cen-')+date+'.csv';
+  link.download=(isDemo?'ukazka-cen-':'prehled-cen-')+date+'.xlsx';
   document.body.append(link); link.click(); link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),30_000);
 });
