@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prices>
+  <item sku="A-104" unit="ea" tax="gross" currency="CZK" price="499.90"/>
+  <item sku="B-208" unit="ea" tax="gross" currency="CZK" price="299.90"/>
+  <item sku="C-310" unit="pack" tax="gross" currency="CZK" price="199.00"/>
+</prices>

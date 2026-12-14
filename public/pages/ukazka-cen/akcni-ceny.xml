@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prices>
+  <item sku="A-104" unit="ea" tax="gross" currency="CZK" price="399.90" starts="2026-12-01" ends="2026-12-15"/>
+  <item sku="B-208" unit="ea" tax="gross" currency="CZK" price="249.90" starts="2026-11-01" ends="2026-11-30"/>
+  <item sku="C-310" unit="ea" tax="gross" currency="CZK" price="149.00" starts="2026-12-01" ends="2026-12-15"/>
+</prices>
