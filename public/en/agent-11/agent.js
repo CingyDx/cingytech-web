@@ -89,6 +89,13 @@
      finish();
    }catch(err){fail(err);}
  }
+ function separateRecords(r){
+   if(!bulk)return false;
+   return new Set(r.hops.map(h=>h.step)).size!==r.hops.length||r.hops.some(h=>h.observed_at!==r.hops[0].observed_at);
+ }
+ function recordText(h){
+   return 'Line '+h.lines[0]+' · step '+h.step+' · '+h.observed_at+' · '+h.status+' '+h.url+(h.location?' · Location '+h.location:'');
+ }
  function paint(){
    const list=$('matches'),start=page*size,end=Math.min(selected.length,start+size);
    list.replaceChildren();
@@ -96,6 +103,12 @@
      const item=node('article',undefined,r.group);
      item.append(node('h3',(r.group==='Matched'?'Matched':r.group+' · '+r.label)+' · '+r.market));
      item.append(node('code',r.source+' → '+(r.target||'No unique target')));
+     if(separateRecords(r)){
+       item.append(node('p',r.action));
+       for(const hop of r.hops)item.append(node('p',recordText(hop)));
+       list.append(item);
+       continue;
+     }
      if(r.hops.length)item.append(node('p','Recorded responses · '+r.hops.map(h=>h.url+' ('+h.status+')').join(' → ')));
      item.append(node('p',r.action));
      list.append(item);
@@ -169,7 +182,7 @@
    if(!report)return;
    const cols=['source','approved_destination','market','policy','result','finding','next_step','recorded_responses','review_type','batch_id'];
    const rows=report.results.map(r=>[r.source,r.target,r.market,report.scope?.policy||report.policy||'',r.group,r.label,r.action,
-     r.hops.map(h=>h.status+' '+h.url).join(' → '),bulk?'provided CSV files':'one supplied hop',report.batch]);
+     separateRecords(r)?r.hops.map(recordText).join(' | '):r.hops.map(h=>h.status+' '+h.url).join(' → '),bulk?'provided CSV files':'one supplied hop',report.batch]);
    save('agent-11-results.csv',Launch.csv([cols,...rows]));
  }
  $('direct').onclick=()=>changeMode(false);

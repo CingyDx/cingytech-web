@@ -161,7 +161,8 @@ const Launch = (() => {
     no_trace:['Check','Missing trace','Request a dated export with every response from this old address.'],
     timing:['Check','Outside window','Measure after launch and within the selected review window.'],
     incomplete:['Check','Incomplete trace','Request a single complete sequence from step 0 through the final response.'],
-    mixed:['Check','Mixed traces','Keep one measurement per market and source in this release.'],
+    first_conflict:['Check','Conflicting first responses','Records for the same time disagree on the first response. Keep all records. Ask your team to reconcile the original logs. Leave this route open until resolved.'],
+    mixed:['Check','Mixed traces','Check repeated steps against the original logs. Review measurements from different times in separate batches.'],
     trace_conflict:['Check','Trace conflict','The same path has different responses in the same second. Compare the traces and repeat the measurements.'],
     no_inventory:['Check','Missing inventory','Request this exact destination and its status in the new inventory.'],
     duplicate_inventory:['Check','Ambiguous inventory','Supply one inventory row per market and destination.'],
@@ -190,6 +191,13 @@ const Launch = (() => {
     if(target===source)return 'self';
     if(!scope)return 'no_scope';
     if(!hops.length)return 'no_trace';
+    const starts=new Map();
+    for(const hop of hops){
+      if(hop.step!==0||hop.url!==source)continue;
+      const prior=starts.get(hop.observed_at);
+      if(prior&&(prior.status!==hop.status||(prior.location&&hop.location&&prior.location!==hop.location)))return 'first_conflict';
+      if(!prior||hop.location)starts.set(hop.observed_at,hop);
+    }
     const start=first(hops),end=hops[hops.length-1];
     if(new Set(hops.map(r=>r.observed_at)).size!==1||new Set(hops.map(r=>r.step)).size!==hops.length) return 'mixed';
     if(start.observed_at<scope.launch_at||start.observed_at>scope.as_of)return 'timing';
