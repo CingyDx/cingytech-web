@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>RedirectMap for Shopify market changes | Cingy.Tech</title>
+  <meta name="description" content="Review product redirects after retiring a Shopify market. Explore sample routes, compare two retests with client requirements and download the results.">
+  <link rel="canonical" href="https://cingy.tech/en/redirectmap/">
+  <link rel="icon" type="image/png" href="/assets/favicon/favicon-32x32.png">
+  <link rel="stylesheet" href="pilot.css">
+  <script defer src="pilot.js"></script>
+</head>
+<body>
+<header>
+  <div class="shell">
+    <div class="mast">
+      <div class="identity">
+        <a href="/" class="home"><img src="/assets/logo/logo-512.png" width="36" height="36" alt="Cingy.Tech"><span aria-hidden="true">Cingy<span>.Tech</span></span></a>
+        <strong>RedirectMap</strong>
+      </div>
+      <a class="contact" href="mailto:contact.cingytech@pm.me">Email us <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="hero">
+      <div>
+        <h1>Where do product links go after you retire a <em>Shopify market?</em></h1>
+        <p>A Polish link can take shoppers to a German page and still return 200 OK. Compare the destination and HTTP status with what your client approved.</p>
+        <button id="country-demo" type="button" aria-haspopup="dialog" disabled>Try country checks <i data-icon="forward"></i></button>
+        <span class="privacy">Fictional store · No live scans or changes</span>
+      </div>
+      <figure class="example">
+        <figcaption>Country check <span>Sample route</span></figcaption>
+        <dl>
+          <div><dt>Original link</dt><dd><code>/pl/chair</code><span>301</span></dd></div>
+          <div><dt>Actual destination</dt><dd><code>/<b>de</b>/products/chair</code><span>200 OK</span></dd></div>
+          <div><dt>Approved destination</dt><dd><code>/<b>pl</b>/products/chair</code></dd></div>
+        </dl>
+      </figure>
+    </div>
+  </div>
+</header>
+<main class="shell">
+  <div class="intro">
+    <div><h2 id="review-title" tabindex="-1">Redirect checks</h2><p id="subtitle" aria-live="polite"></p></div>
+    <div class="actions">
+      <button id="load" type="button">Reset demo</button>
+      <input id="compare" type="button" value="Compare retest" aria-haspopup="dialog" disabled>
+      <button id="export" class="main" type="button" aria-haspopup="dialog" disabled><i data-icon="download"></i>Export review</button>
+    </div>
+  </div>
+  <noscript>Enable JavaScript to explore the demo.</noscript>
+  <p id="failure" role="alert" hidden></p>
+  <section id="retest-tools" aria-label="Retest views" hidden>
+    <div class="switch" role="group" aria-label="Select review">
+      <button id="view-changes" type="button">Changes</button>
+      <button id="view-before" type="button">Before</button>
+      <button id="view-after" type="button">After</button>
+    </div>
+    <span id="windows"></span>
+    <select id="market" aria-label="Filter by market"></select>
+  </section>
+  <p id="inventory-note" role="status" hidden></p>
+  <section class="layout" aria-label="Launch review">
+    <section class="review" aria-label="Routes">
+      <div class="filters">
+        <div id="tabs" role="group" aria-label="Filter by result"></div>
+        <button id="find" class="glyph" type="button" aria-label="Search routes" aria-expanded="false" aria-controls="search"><i data-icon="search"></i></button>
+      </div>
+      <div id="search" hidden>
+        <input id="query" type="search" placeholder="Find a path, market or result" aria-label="Find a path, market or result" maxlength="160" autocomplete="off" spellcheck="false">
+        <button type="button" id="clear" class="flat">Clear</button>
+      </div>
+      <div class="grid">
+        <table aria-label="Routes and results">
+          <colgroup><col><col><col></colgroup>
+          <thead><tr><th scope="col">Source path</th><th scope="col">Market</th><th scope="col" id="result-heading">Result</th></tr></thead>
+          <tbody id="list"></tbody>
+        </table>
+      </div>
+      <nav class="pages" aria-label="Review pages">
+        <span id="range" aria-live="polite"></span>
+        <div><button id="back" class="glyph" type="button" aria-label="Previous page"><i data-icon="back"></i></button>
+        <button id="forward" class="glyph" type="button" aria-label="Next page"><i data-icon="forward"></i></button></div>
+      </nav>
+    </section>
+    <aside id="detail" aria-label="Selected record" tabindex="-1"></aside>
+  </section>
+  <footer>
+    <span><i data-icon="safe"></i> This demo runs in your browser using sample data only.</span>
+    <button id="samples" class="text" type="button">Download sample files</button>
+  </footer>
+  <section class="service" aria-labelledby="service-title">
+    <div>
+      <h2 id="service-title">Planning a market consolidation?</h2>
+      <p>For agencies merging Shopify markets on one domain, we review the routes you list against your client’s approved destinations and HTTP codes. We use your initial test results and two checks after the fix.</p>
+      <p>You’ll see which links passed both checks, which went elsewhere and which still need testing. If your client requires a 301 and the second check shows a 308, we flag it for review.</p>
+    </div>
+    <div>
+      <h3>Discuss a pilot</h3>
+      <p>Tell us which markets are changing and roughly how many links you have. Leave out store credentials and customer data.</p>
+      <a href="mailto:contact.cingytech@pm.me">contact.cingytech@pm.me</a>
+    </div>
+  </section>
+</main>
+<dialog id="dialog" aria-labelledby="modal-heading">
+  <div class="modal-head"><h2 id="modal-heading"></h2><button class="glyph" type="button" id="close" aria-label="Close dialog"><i data-icon="close"></i></button></div>
+  <div id="contents"></div>
+  <p role="alert" id="error" hidden></p>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
