@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Agent 11 · Redirect checker | Cingy.Tech</title>
+  <meta name="description" content="Compare your redirect paths and HTTP codes with approved destinations. Review a single redirect or RedirectMap CSV files privately in your browser.">
+  <link rel="canonical" href="https://cingy.tech/en/agent-11/">
+  <link rel="icon" href="/assets/favicon/favicon-32x32.png">
+  <link rel="stylesheet" href="agent.css">
+  <script defer src="review.js"></script>
+  <script defer src="agent.js"></script>
+</head>
+<body>
+<header>
+ <div class="shell">
+  <div class="mast">
+   <div class="identity">
+    <a class="home" href="/"><img src="/assets/logo/logo-512.png" alt="Cingy.Tech" width="36" height="36"><span aria-hidden="true">Cingy<span>.Tech</span></span></a>
+    <strong>Agent 11</strong>
+   </div>
+   <a class="contact" href="/en/redirectmap/">RedirectMap demo <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="hero">
+   <div>
+    <h1>Check a <em>product redirect</em></h1>
+    <p>Compare recorded paths and HTTP codes with your client’s approved redirect.</p>
+   </div>
+   <div class="local">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
+    <div><strong>Runs in your browser</strong><br>No uploads or live site requests.</div>
+   </div>
+  </div>
+ </div>
+</header>
+<main class="shell">
+ <noscript>Enable JavaScript to run the checker in this tab.</noscript>
+ <div class="bar">
+  <div role="group" aria-label="Review mode" id="modes">
+   <button id="direct" aria-controls="one" aria-pressed="true" disabled>One redirect</button>
+   <button id="bulk" aria-controls="batch" aria-pressed="false" disabled>CSV files</button>
+  </div>
+  <button id="clear" class="flat" disabled>Clear all</button>
+ </div>
+ <div id="workspace">
+  <section id="inputs" aria-label="Your data">
+   <div id="one">
+    <h2>Route details</h2>
+    <p>Use one domain. Omit private data, query strings and fragments.</p>
+    <form id="single" autocomplete="off" spellcheck="false">
+     <label>Original path<input id="source" placeholder="/pl/chair" autocapitalize="off" required></label>
+     <label>Approved destination<input id="target" placeholder="/pl/products/chair" autocapitalize="off" required></label>
+     <label>Observed destination<input id="actual" placeholder="/de/products/chair" autocapitalize="off" required></label>
+     <div class="codes">
+      <label>Redirect status<select id="first" required><option value="">Select</option><option>301</option><option>302</option><option>303</option><option>307</option><option>308</option></select></label>
+      <label>Destination status<input id="last" required placeholder="200" inputmode="numeric" pattern="[1-5][0-9]{2}" title="Enter a three-digit HTTP status from 100 to 599."></label>
+     </div>
+     <div class="submit-row">
+     <label>Approved rule<select id="policy"><option value="permanent">Permanent (301 or 308)</option><option value="301">301 only</option></select></label>
+     <button id="check" type="submit" class="main" disabled>Check redirect <span aria-hidden="true">→</span></button>
+     </div>
+    </form>
+    <details>
+     <summary>Where do I find these values?</summary>
+     <p>Use a recorded response from your store team. The first status is the code for the old path. Its Location gives the observed destination. Enter the response code for that next path, even if it is another redirect.</p>
+     <p>This checks one hop. For a full chain or multiple markets, choose CSV files. Paths are case-sensitive and trailing slashes count.</p>
+    </details>
+   </div>
+   <div id="batch" hidden>
+    <h2>RedirectMap files</h2>
+    <p>Choose your redirect map and destination inventory together. Add a scope and recorded checks for a dated comparison.</p>
+    <label>CSV files · UTF-8, up to 5 MB and 20,000 rows each<input type="file" id="files" multiple accept=".csv,text/csv" autocomplete="off"></label>
+
+    <button id="run" class="main">Review files <span aria-hidden="true">→</span></button>
+    <details open>
+     <summary>Prepare your files</summary>
+     <p>Use commas and these exact headers. Use paths on one domain. Leave out private data.</p>
+     <h3>1. Required files</h3>
+     <p>Redirect map<br><code>Redirect from,Redirect to</code></p>
+     <p>Inventory of approved destinations<br><code>url,status</code></p>
+     <p>For regional data, append <code>,market</code> to both headers and use uppercase codes such as PL. These files alone can reveal mapping issues. They cannot confirm a redirect.</p>
+     <h3>2. Add a release</h3>
+     <p>Scope · one row<br><code>store,release,map_at,launch_at,inventory_at,as_of,policy</code></p>
+     <p>Use a store alias, a release ID, four UTC times in order and either <code>301</code> or <code>permanent</code>. Use timestamps like <code>2026-01-30T12:00:00Z</code>.</p>
+     <button id="headers">Download header guide</button>
+     <h3>3. Add recorded responses</h3>
+     <p>Review the three files to download a checks template. Keep the batch ID, market and source. Start at step 0 with the original path. Repeat the same observation time for each hop in a route. Use the Location path as the next URL. Leave the final Location blank.</p>
+     <p>Remove unmeasured rows. Reopen all four files together. Keep the original three unchanged so the batch ID matches.</p>
+    </details>
+   </div>
+   <p role="alert" id="error" tabindex="-1" hidden></p>
+  </section>
+  <aside id="result" aria-labelledby="heading">
+   <h2 id="heading" tabindex="-1">Your result</h2>
+   <p id="message" role="status"></p>
+   <div id="view"></div>
+   <div id="downloads" hidden>
+    <button id="export">Download results CSV</button>
+    <button id="template" hidden>Download checks template</button>
+    <p>The download includes your paths. Keep it private.</p>
+   </div>
+  </aside>
+ </div>
+ <footer>Agent 11 uses RedirectMap rules. A match does not verify page content or approve a release. <a href="/en/redirectmap/">Explore the sample store</a></footer>
+</main>
+</body>
+</html>
